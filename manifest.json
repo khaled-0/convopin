@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "ConvoPin",
+  "description": "Pin individual messages in ChatGPT conversations.",
+  "version": "0.1.0",
+  "permissions": ["storage"],
+  "content_scripts": [{
+    "matches": ["https://chatgpt.com/*"],
+    "js": ["convopin.js"]
+  }]
+}

@@ -1,0 +1,30 @@
+import { build } from 'esbuild';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+
+const manifest = JSON.parse(await readFile(new URL('./manifest.json', import.meta.url), 'utf8'));
+const metadata = `// ==UserScript==
+// @name         ${manifest.name}
+// @namespace    convopin
+// @version      ${manifest.version}
+// @description  ${manifest.description}
+// @match        ${manifest.content_scripts[0].matches[0]}
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @run-at       document-idle
+// @noframes
+// ==/UserScript==`;
+
+const options = { bundle: true, minify: true, target: ['chrome120', 'firefox128'], loader: { '.css': 'text' } };
+await Promise.all([
+  build({ ...options, entryPoints: ['src/extension.ts'], outfile: 'dist/chromium/convopin.js' }),
+  build({ ...options, entryPoints: ['src/userscript.ts'], outfile: 'dist/convopin.user.js', banner: { js: metadata } }),
+]);
+await mkdir('dist/firefox', { recursive: true });
+const firefox = { ...manifest, browser_specific_settings: { gecko: {
+  id: 'convopin@convopin', strict_min_version: '128.0', data_collection_permissions: { required: ['none'] },
+} } };
+await Promise.all([
+  writeFile('dist/chromium/manifest.json', JSON.stringify(manifest, null, 2)),
+  writeFile('dist/firefox/manifest.json', JSON.stringify(firefox, null, 2)),
+  writeFile('dist/firefox/convopin.js', await readFile('dist/chromium/convopin.js')),
+]);
