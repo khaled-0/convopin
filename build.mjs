@@ -1,12 +1,14 @@
 import { build } from 'esbuild';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const manifest = JSON.parse(await readFile(new URL('./manifest.json', import.meta.url), 'utf8'));
+const icon = await readFile(new URL(manifest.icons[32], import.meta.url), 'base64');
 const metadata = `// ==UserScript==
 // @name         ${manifest.name}
 // @namespace    convopin
 // @version      ${manifest.version}
 // @description  ${manifest.description}
+// @icon         data:image/png;base64,${icon}
 // @match        ${manifest.content_scripts[0].matches[0]}
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -27,4 +29,6 @@ await Promise.all([
   writeFile('dist/chromium/manifest.json', JSON.stringify(manifest, null, 2)),
   writeFile('dist/firefox/manifest.json', JSON.stringify(firefox, null, 2)),
   writeFile('dist/firefox/convopin.js', await readFile('dist/chromium/convopin.js')),
+  cp('icons', 'dist/chromium/icons', { recursive: true }),
+  cp('icons', 'dist/firefox/icons', { recursive: true }),
 ]);
