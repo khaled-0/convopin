@@ -31,7 +31,7 @@ Download the files for your browser from [GitHub Releases](https://github.com/kh
 4. Select **Load unpacked**.
 5. Select the folder that contains `manifest.json`.
 
-### Firefox 128 or later
+### Firefox 140 or later (desktop)
 
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Select **Load Temporary Add-on**.

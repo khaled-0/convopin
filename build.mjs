@@ -24,9 +24,10 @@ await Promise.all([
   build({ ...options, entryPoints: ['src/userscript.ts'], outfile: 'dist/convopin.user.js', banner: { js: metadata } }),
 ]);
 await mkdir('dist/firefox', { recursive: true });
-const firefox = { ...manifest, browser_specific_settings: { gecko: {
-  id: 'convopin@khaled-0', strict_min_version: '128.0', data_collection_permissions: { required: ['none'] },
-} } };
+const firefox = { ...manifest, browser_specific_settings: {
+  gecko: { id: 'convopin@khaled-0', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
+  gecko_android: { strict_min_version: '142.0' },
+} };
 await Promise.all([
   writeFile('dist/chromium/manifest.json', JSON.stringify(manifest, null, 2)),
   writeFile('dist/firefox/manifest.json', JSON.stringify(firefox, null, 2)),
