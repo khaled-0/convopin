@@ -78,10 +78,11 @@ ConvoPin keeps pins and the drawer preference in local extension or userscript s
 
 ## Changelog
 
-### Unreleased
+### [0.2.0](https://github.com/khaled-0/convopin/releases/tag/v0.2.0) — 2026-12-07
 
-- Open a pin in the drawer to read its saved full text, even when ChatGPT no longer displays the message.
-- Use a separate arrow button to scroll to the original message.
+- Read the full saved text of a pin in the drawer, even when ChatGPT no longer displays the message. Older pins gain full text when ConvoPin sees the original message again.
+- Use the arrow to jump to the original message or search for it if it is off-screen. The search waits for ChatGPT to load more history near the end of the search and can be cancelled.
+- Search and retry messages appear above the drawer without shifting the pinned messages.
 
 ### [0.1.0](https://github.com/khaled-0/convopin/releases/tag/v0.1.0) — 2026-12-06
 
