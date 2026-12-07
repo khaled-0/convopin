@@ -15,7 +15,6 @@
   inset-inline-end: max(12px, env(safe-area-inset-right));
   display: grid;
   justify-items: end;
-  gap: 6px;
   color-scheme: light dark;
   color: var(--cp-text);
   font: inherit;
@@ -93,7 +92,7 @@ ul { margin: 0; padding: 4px 12px 12px; list-style: none; overflow: auto; scroll
 li { padding: 4px 0 8px; }
 li + li { margin-top: 8px; }
 .row-header { display: flex; align-items: center; gap: 2px; }
-.empty, .status { padding: 8px 12px; color: var(--cp-muted); }
+.empty { padding: 8px 12px; color: var(--cp-muted); }
 .reader { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 4px 6px; margin-inline-start: -6px; color: var(--cp-muted); }
 .reader[hidden] { display: none; }
 .reader > svg, .row-header .icon > svg { width: 14px; height: 14px; }
@@ -115,7 +114,21 @@ li + li { margin-top: 8px; }
 }
 @keyframes spin { to { transform: rotate(1turn); } }
 .message-body { white-space: pre-wrap; overflow-wrap: anywhere; }
-:host(:not([data-expanded])) .status, .status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
+.status {
+  position: absolute;
+  inset-block-end: calc(100% + 6px);
+  inset-inline-end: 0;
+}
+:host([data-expanded]) .status:not(:empty) {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--cp-border);
+  border-radius: 8px;
+  background: var(--cp-surface);
+  color: var(--cp-muted);
+}
+:host(:not([data-expanded])) .status, .status:empty { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (pointer: coarse) {
   :host { --cp-toggle-size: 44px; }

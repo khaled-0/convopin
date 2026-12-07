@@ -284,8 +284,7 @@ export function start(adapter: Adapter, storage: Storage) {
     const limit = () => Math.max(0, host.scrollHeight - host.clientHeight);
     let direction = start <= limit() / 2 ? -1 : 1;
     let secondPass = false;
-    let edgeSince: number | undefined;
-    let edgeLimit: number | undefined;
+    let edge: { limit: number; since: number } | undefined;
     const deadline = performance.now() + 15_000;
     const active = { pin, host, start, timer: 0, lastChange: -Infinity, find };
 
@@ -327,26 +326,20 @@ export function start(adapter: Adapter, storage: Storage) {
       const top = host.scrollTop;
       const max = limit();
       const next = Math.max(0, Math.min(max, top + direction * stepSize));
-      if (Math.abs(next - top) < 1) {
-        if (secondPass) {
-          // ChatGPT can load more history after the scroll position reaches the edge.
-          if (edgeLimit !== max || edgeSince === undefined) {
-            edgeLimit = max;
-            edgeSince = now;
-          }
-          if (now - Math.max(edgeSince, active.lastChange) < 1_250) {
-            active.timer = window.setTimeout(step, Math.min(225, deadline - now));
-            return;
-          }
-          stopSearch(true, 'Not found. Scroll closer and retry.');
-          return;
-        }
+      if (Math.abs(next - top) >= 1) {
+        edge = undefined;
+        host.scrollTo({ top: next, behavior: 'instant' });
+      } else if (!secondPass) {
         secondPass = true;
         direction *= -1;
         host.scrollTo({ top: start, behavior: 'instant' });
       } else {
-        edgeSince = undefined;
-        host.scrollTo({ top: next, behavior: 'instant' });
+        // ChatGPT can load more history after the scroll position reaches the edge.
+        if (edge?.limit !== max) edge = { limit: max, since: now };
+        if (now - Math.max(edge.since, active.lastChange) >= 1_250) {
+          stopSearch(true, 'Not found. Scroll closer and retry.');
+          return;
+        }
       }
       // A slice may not emit a mutation at all; give it time before moving on.
       active.timer = window.setTimeout(step, Math.min(225, deadline - now));
