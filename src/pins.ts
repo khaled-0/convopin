@@ -1,5 +1,6 @@
 export type Role = 'user' | 'assistant';
 
+
 export interface PinnedMessage {
   id: string;
   platform: string;
@@ -8,6 +9,7 @@ export interface PinnedMessage {
   role: Role;
   preview: string;
   pinnedAt: number;
+  text?: string;
   fingerprint?: string;
 }
 
@@ -60,7 +62,8 @@ export function createPinStore(storage: Storage, platform: string) {
     return value.filter((pin): pin is PinnedMessage =>
       pin && pin.platform === platform && pin.conversationId === conversationId && isRole(pin.role) &&
       typeof pin.messageId === 'string' && pin.id === messageKey(pin) &&
-      typeof pin.preview === 'string' && Number.isFinite(pin.pinnedAt));
+      typeof pin.preview === 'string' && Number.isFinite(pin.pinnedAt) &&
+      (pin.text === undefined || typeof pin.text === 'string'));
   }
 
   let pending: Promise<unknown> = Promise.resolve();
@@ -76,14 +79,19 @@ export function createPinStore(storage: Storage, platform: string) {
 
   return {
     list: (conversationId: string) => pending.then(() => read(conversationId)),
-    toggle(conversationId: string, message: { messageId: string; fingerprint?: string; role: Role; preview: string }) {
-      const { messageId, role, preview, fingerprint } = message;
+    toggle(conversationId: string, message: Pick<PinnedMessage, 'messageId' | 'role' | 'fingerprint'> & { text: string }) {
+      const { messageId, role, fingerprint, text } = message;
       const id = messageKey(message);
       return update(conversationId, pins => pins.some(pin => pin.id === id)
         ? pins.filter(pin => pin.id !== id)
-        : [{ id, platform, conversationId, messageId, role, preview, pinnedAt: Date.now(),
-            ...(fingerprint ? { fingerprint } : {}) }, ...pins]);
+        : [{ id, platform, conversationId, messageId, role, preview: messagePreview(text, role), text,
+            pinnedAt: Date.now(), ...(fingerprint ? { fingerprint } : {}) }, ...pins]);
     },
+    fillText: (conversationId: string, texts: ReadonlyMap<string, string>) =>
+      update(conversationId, pins => pins.map(pin => {
+        const text = texts.get(pin.id);
+        return pin.text === undefined && text ? { ...pin, text, preview: messagePreview(text, pin.role) } : pin;
+      })),
     remove: (conversationId: string, id: string) =>
       update(conversationId, pins => pins.filter(pin => pin.id !== id)),
     async expanded() { return (await storage.get('sidebar:expanded')) === true; },

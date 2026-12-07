@@ -1,10 +1,12 @@
 import { build } from 'esbuild';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 
-const manifest = JSON.parse(await readFile(new URL('./manifest.json', import.meta.url), 'utf8'));
-const icon = await readFile(new URL(manifest.icons[32], import.meta.url), 'base64');
+const manifestUrl = new URL('./src/manifest.json', import.meta.url);
+const manifest = JSON.parse(await readFile(manifestUrl, 'utf8'));
+const icon = await readFile(new URL(manifest.icons[32], manifestUrl), 'base64');
 const metadata = `// ==UserScript==
 // @name         ${manifest.name}
+// @author       ${manifest.author}
 // @namespace    convopin
 // @version      ${manifest.version}
 // @description  ${manifest.description}
@@ -23,12 +25,12 @@ await Promise.all([
 ]);
 await mkdir('dist/firefox', { recursive: true });
 const firefox = { ...manifest, browser_specific_settings: { gecko: {
-  id: 'convopin@convopin', strict_min_version: '128.0', data_collection_permissions: { required: ['none'] },
+  id: 'convopin@khaled-0', strict_min_version: '128.0', data_collection_permissions: { required: ['none'] },
 } } };
 await Promise.all([
   writeFile('dist/chromium/manifest.json', JSON.stringify(manifest, null, 2)),
   writeFile('dist/firefox/manifest.json', JSON.stringify(firefox, null, 2)),
   writeFile('dist/firefox/convopin.js', await readFile('dist/chromium/convopin.js')),
-  cp('icons', 'dist/chromium/icons', { recursive: true }),
-  cp('icons', 'dist/firefox/icons', { recursive: true }),
+  cp('src/icons', 'dist/chromium/icons', { recursive: true }),
+  cp('src/icons', 'dist/firefox/icons', { recursive: true }),
 ]);

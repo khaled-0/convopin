@@ -1,12 +1,23 @@
-<img src="logo.png" alt="ConvoPin logo" width="128">
+<img src="images/logo.png" alt="ConvoPin logo" width="128">
 
 # ConvoPin
 ConvoPin lets you pin individual prompts and responses in ChatGPT.
 
 - To pin a message, select the pushpin next to the message.
-- To open the **Pinned messages** drawer, select the pushpin in the upper-right corner.
-- To go to a pinned message, select its preview in the drawer.
+- To open the **Pinned messages** drawer, select the pushpin in the lower-right corner.
+- If the drawer shows a preview, select **Show more** to read the full message. Select **Show less** to restore the preview.
+- To scroll to the original message, select the arrow beside its preview.
 - To unpin a message, select its pushpin again. You can also select the unpin button next to its preview.
+
+## Screenshots
+
+**Pinned prompts and responses**
+
+![ConvoPin's light-mode drawer showing a pinned prompt and response in a sample conversation](images/pinned-messages.png)
+
+**Expanded response**
+
+![ConvoPin's dark-mode drawer showing the full text of a pinned response](images/expanded-message.png)
 
 ## Install
 
@@ -48,7 +59,7 @@ npm run build
 - `src/chatgpt.ts` locates ChatGPT messages and their controls.
 - `src/app.ts` tracks the current conversation and the messages ChatGPT renders. It also scrolls to pinned messages.
 - `src/pins.ts` identifies messages and saves pins through a shared storage interface.
-- `src/ui.ts` creates the controls. Scoped CSS styles those controls without changing other ChatGPT elements.
+- `src/ui.ts` creates the controls. Scoped CSS styles them without changing the conversation layout.
 
 The extension and the userscript use the same code. Neither requires runtime dependencies.
 
@@ -56,15 +67,21 @@ The extension and the userscript use the same code. Neither requires runtime dep
 
 ConvoPin supports only ChatGPT. It adds pin buttons in saved conversations when it can find a supported message and its row of action buttons.
 
-In long conversations, ChatGPT can remove off-screen messages from the page. ConvoPin labels a pin **Not in view** when it cannot find the exact message on the page. Scroll until ChatGPT renders the message again. You can then select its preview.
+In long conversations, ChatGPT can remove off-screen messages from the page. ConvoPin labels a pin **Not in view** when it cannot find the exact message on the page. You can still read the full saved message in the drawer. Older pins that saved only a preview gain the full text once ConvoPin sees the original message and its actions again. Select the arrow to search the conversation if the arrow is available. Select it again or close the drawer to cancel. The search stops if it cannot find the exact message.
+
 
 ConvoPin keeps pins for messages that ChatGPT removes or regenerates. It does not scroll to a nearby message or use a previous message position as a substitute.
 
 ### Privacy
 
-ConvoPin keeps pins and the drawer preference in local extension or userscript storage. It stores identifiers, roles, timestamps, and short previews. It does not store full conversations, make network requests, collect telemetry, or sync data.
+ConvoPin keeps pins and the drawer preference in local extension or userscript storage. It stores the full text of messages you pin, along with their previews and identifiers. It does not automatically save unpinned messages, make network requests, collect telemetry, or sync data.
 
 ## Changelog
+
+### Unreleased
+
+- Open a pin in the drawer to read its saved full text, even when ChatGPT no longer displays the message.
+- Use a separate arrow button to scroll to the original message.
 
 ### [0.1.0](https://github.com/khaled-0/convopin/releases/tag/v0.1.0) — 2026-12-06
 

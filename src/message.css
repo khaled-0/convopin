@@ -1,3 +1,4 @@
+
 button[data-convopin-message] {
   appearance: none;
   box-sizing: border-box;
@@ -23,7 +24,27 @@ button[data-convopin-message]:focus-visible {
 button[data-convopin-message] > svg { width: 20px; height: 20px; }
 button[data-convopin-message][aria-pressed="true"] > svg { fill: currentColor; }
 [data-convopin-highlight] {
-  outline: 2px solid color-mix(in srgb, currentColor 40%, transparent);
-  outline-offset: 3px;
-  border-radius: 8px;
+  scroll-margin-block-start: 12px;
+  position: relative;
+}
+[data-convopin-highlight]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: convopin-highlight 1.3s ease-out both;
+}
+[data-convopin-highlight="assistant"]::after {
+  inset: -5px -8px;
+  border-radius: 12px;
+}
+@keyframes convopin-highlight {
+  0%, 35% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+
+  [data-convopin-highlight]::after { animation: none; }
 }

@@ -13,8 +13,10 @@ export interface Adapter {
   conversation(path: string): string | undefined;
   thread(document: Document, conversationId: string): HTMLElement | null;
   threadChanged(thread: HTMLElement, record: MutationRecord): boolean;
+  scrollHost(thread: HTMLElement): HTMLElement | undefined;
   candidates(node: Node, thread: HTMLElement): Iterable<HTMLElement>;
   message(element: HTMLElement): HostMessage | null;
+
   fingerprintSafe(thread: HTMLElement): boolean;
   attributes: string[];
   theme(root: HTMLElement): 'dark' | 'light' | undefined;

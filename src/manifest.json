@@ -1,6 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ConvoPin",
+  "author": "khaled-0",
   "description": "Pin individual messages in ChatGPT conversations.",
   "version": "0.1.0",
   "icons": {

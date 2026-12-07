@@ -27,6 +27,14 @@ export const chatgpt: Adapter = {
     return Array.from(record.addedNodes).some(node => node.nodeType === 1 &&
       ((node as Element).matches(owner) || (node as Element).querySelector(owner)));
   },
+  scrollHost(thread) {
+    for (let node: HTMLElement | null = thread; node; node = node.parentElement) {
+      if (node.clientHeight > 0 && node.scrollHeight - node.clientHeight > 1 &&
+        (node.matches('[data-app-action-timeline-scroll], [data-mcp-app-scroll-host]') ||
+          /^(auto|scroll)$/.test(getComputedStyle(node).overflowY))) return node;
+      if (node.matches('main')) break;
+    }
+  },
   *candidates(node, thread) {
     const element = node.nodeType === 1 ? node as HTMLElement : node.parentElement;
     if (!element || !thread.contains(element)) return;
@@ -66,6 +74,7 @@ export const chatgpt: Adapter = {
       : row?.querySelector(':scope > div:has(> button)');
     return { element, content, role, nativeId, actions: actions as HTMLElement | null ?? null };
   },
+
   fingerprintSafe: thread => !thread.matches('[data-rail-chat-transcript]') && !thread.querySelector('[data-virtualized-turn]'),
   attributes: ['id', 'data-chatgpt-conversation-selection-target', 'data-chatgpt-search-unit-key',
     'data-chatgpt-search-message-ids', 'data-message-author-role', 'data-message-id', 'data-accepted-prompt-id',

@@ -50,6 +50,8 @@ test('identifies modern user/assistant messages and uses their native action row
   assert.ok([...chatgpt.candidates(document.querySelector('#actions')!, thread)].includes(assistant.element));
 });
 
+
+
 test('a regenerated response uses its new ID and mounting an action row makes it actionable', () => {
   const { document } = parse(modern);
   const thread = chatgpt.thread(document, 'chat-a')!;

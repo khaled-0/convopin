@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createPinStore, indexMessages, messageIdentity, messageKey, messagePreview, type Storage } from '../src/pins.ts';
 
-const message = { role: 'user', messageId: 'native:one', preview: 'A prompt' } as const;
+const message = { role: 'user', messageId: 'native:one', text: 'A\n prompt' } as const;
 function memory() {
   const values = new Map<string, unknown>();
   return {
@@ -17,7 +17,7 @@ test('toggle and remove individual pins, preserving only the pin record', async 
   const store = createPinStore(storage, 'chatgpt');
   const [pin] = await store.toggle('a', { ...message, fingerprint: 'test' });
   assert.deepEqual(pin, { ...message, id: 'user:native:one', platform: 'chatgpt', conversationId: 'a',
-    pinnedAt: pin.pinnedAt, fingerprint: 'test' });
+    pinnedAt: pin.pinnedAt, preview: 'A prompt', fingerprint: 'test' });
   assert.ok(Number.isFinite(pin.pinnedAt));
   assert.deepEqual(await store.toggle('a', message), []);
   const [assistant] = await store.toggle('a', { ...message, role: 'assistant' });
@@ -29,7 +29,7 @@ test('recreated store restores pins and sidebar state without crossing scopes', 
   const store = createPinStore(storage, 'chatgpt');
   assert.equal(await store.expanded(), false);
   const [pin] = await store.toggle('a', message);
-  await store.toggle('b', { ...message, preview: 'Different conversation' });
+  await store.toggle('b', { ...message, text: 'Different conversation' });
   await store.setExpanded(true);
   const reloaded = createPinStore(storage, 'chatgpt');
   assert.deepEqual(await reloaded.list('a'), [pin]);
