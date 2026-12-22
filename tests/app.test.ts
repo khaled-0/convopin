@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildSync } from 'esbuild';
 import { JSDOM } from 'jsdom';
+import { runInNewContext } from 'node:vm';
+import { cacheKey, defaults } from '../src/selectors.ts';
 
 const bundle = (entry: string) => buildSync({ entryPoints: [`src/${entry}.ts`], bundle: true, write: false,
   loader: { '.css': 'text' } }).outputFiles[0].text;
@@ -56,6 +58,59 @@ async function until(assertion: () => void, attempts = 60) {
     }
   }
 }
+
+test('extension applies cached GitHub selectors and retains them on failed updates', async () => {
+  const values = new Map<string, unknown>();
+  const config = { ...defaults, actionsClass: 'new-controls', response: 'data-new-body' };
+  let result: unknown = config;
+  let install!: () => Promise<void>;
+  let alarm!: (event: { name: string }) => Promise<void>;
+  let period = 0;
+  runInNewContext(bundle('updates'), {
+    AbortSignal,
+    fetch: async (url: string, options: RequestInit) => {
+      assert.equal(url, 'https://raw.githubusercontent.com/khaled-0/convopin/main/src/selectors-v1.json');
+      assert.equal(options.credentials, 'omit');
+      if (!result) throw new Error('offline');
+      return Response.json(result);
+    },
+    chrome: {
+      runtime: { onInstalled: { addListener(fn: typeof install) { install = fn; } }, onStartup: { addListener() {} } },
+      alarms: {
+        create(name: string, options: { periodInMinutes: number }) { period = options.periodInMinutes; },
+        onAlarm: { addListener(fn: typeof alarm) { alarm = fn; } },
+      },
+      storage: { local: { set(items: Record<string, unknown>) { values.set(cacheKey, items[cacheKey]); } } },
+    },
+  });
+  await install();
+  assert.equal(period, 1440);
+  assert.deepEqual(values.get(cacheKey), config);
+  for (result of [null, {}, { ...config, actionsClass: 'bad, body' }, { ...config, script: 'unexpected' }]) {
+    await alarm({ name: cacheKey });
+    assert.deepEqual(values.get(cacheKey), config);
+  }
+  const html = markup('a', 'answer').replaceAll('turn-action-controls', 'new-controls').replace('data-response-body', 'data-new-body');
+  const dom = open(html, values, 'extension');
+  try {
+    await until(() => assert.equal(dom.window.document.querySelectorAll('[data-convopin-message]').length, 2));
+  } finally { dom.window.close(); }
+});
+
+test('extension pins a local transcript under the URL ID and restores it after reload', async () => {
+  const values = new Map();
+  const local = markup('local-chatgpt:temporary', 'answer').replace('<main>', '<main data-transcript-hidden="false">');
+  let dom = open(local, values, 'extension');
+  try {
+    const controls = () => dom.window.document.querySelectorAll<HTMLButtonElement>('[data-convopin-message]');
+    await until(() => assert.equal(controls().length, 2));
+    controls()[1].click();
+    await until(() => assert.equal(controls()[1].getAttribute('aria-pressed'), 'true'));
+    dom.window.close();
+    dom = open(markup('a', 'answer'), values, 'extension');
+    await until(() => assert.equal(controls()[1]?.getAttribute('aria-pressed'), 'true'));
+  } finally { dom.window.close(); }
+});
 
 for (const entry of ['extension', 'userscript'] as const) {
   test(`${entry} bundle: pin, read, jump, navigate, restore, and unpin`, async () => {
@@ -188,6 +243,7 @@ test('search waits for transcript updates, supports cancellation, and suggests r
         }, 260);
       }
     };
+    await until(() => assert.ok(document.querySelector('[data-convopin-sidebar]')));
     const shadow = document.querySelector('[data-convopin-sidebar]')!.shadowRoot!;
     const jump = () => shadow.querySelector<HTMLButtonElement>('.jump')!;
     const busy = () => jump().hasAttribute('data-searching');
@@ -273,6 +329,7 @@ test('search waits at the final edge for older ChatGPT messages to load', async 
         if (host.scrollTop === 0) target.dataset.responseBody = 'target';
       }, 900);
     };
+    await until(() => assert.ok(document.querySelector('[data-convopin-sidebar]')));
     const shadow = document.querySelector('[data-convopin-sidebar]')!.shadowRoot!;
     const jump = () => shadow.querySelector<HTMLButtonElement>('.jump')!;
     await until(() => assert.match(jump().title, /^Find message/));

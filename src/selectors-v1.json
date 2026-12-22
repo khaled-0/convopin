@@ -1,0 +1,11 @@
+{
+  "turn": "data-content-search-turn-key",
+  "userBubble": "data-user-message-bubble",
+  "response": "data-response-body",
+  "turnState": "data-talvt-turn-state",
+  "actionsClass": "turn-action-controls",
+  "copyAttribute": "data-markdown-copy",
+  "copyValue": "exclude",
+  "copyButton": "copy-turn-action-button",
+  "editButton": "edit-turn-action-button"
+}

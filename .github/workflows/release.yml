@@ -1,0 +1,26 @@
+name: Release ConvoPin
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check && npm test && npm run build
+      - name: Verify tag and package browsers
+        run: |
+          node -e "require('node:assert/strict').equal(process.env.GITHUB_REF_NAME, 'v' + require('./src/manifest.json').version)"
+          (cd dist/chromium && zip -r ../convopin-chromium.zip .)
+          (cd dist/firefox && zip -r ../convopin-firefox.zip .)
+      - name: Publish release with userscript update metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dist/convopin-{chromium.zip,firefox.zip,meta.js,user.js}

@@ -34,6 +34,17 @@ test('resolves a conversation ID and ignores a transcript still mounted for anot
   assert.equal(chatgpt.thread(document, 'chat-a')?.dataset.chatgptConversationSelectionTarget, 'chat-a');
 });
 
+test('local transcript fallback rejects hidden or ambiguous chats and prefers exact IDs', () => {
+  const local = modern.replace('chat-a', 'local-chatgpt:temporary');
+  const { document } = parse(local + modern);
+  assert.equal(chatgpt.thread(document, 'chat-b'), null);
+  assert.equal(chatgpt.thread(document, 'chat-a')?.dataset.chatgptConversationSelectionTarget, 'chat-a');
+  document.querySelector('main')!.dataset.transcriptHidden = 'true';
+  assert.equal(chatgpt.thread(document, 'chat-b'), null);
+  document.querySelectorAll('main')[1].remove();
+  assert.equal(chatgpt.thread(document, 'chat-b'), null);
+});
+
 test('identifies modern user/assistant messages and uses their native action rows', () => {
   const { document } = parse(modern);
   const thread = chatgpt.thread(document, 'chat-a')!;
